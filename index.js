@@ -7,6 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
 app.get("/", (req, res) => {
   res.send("WhatsApp Cloud API webhook server is running.");
@@ -84,6 +85,34 @@ app.post("/webhook", async (req, res) => {
     return res.sendStatus(200);
   }
 });
+
+app.post("/twilio/webhook", (req, res) => {
+  try {
+    const from = req.body.From;
+    const body = req.body.Body || "";
+
+    console.log(`Incoming Twilio WhatsApp message from ${from}: ${body}`);
+
+    const reply = `I received your message: ${body}`;
+    const twiml = `<?xml version="1.0" encoding="UTF-8"?><Response><Message>${escapeXml(reply)}</Message></Response>`;
+
+    res.type("text/xml");
+    return res.status(200).send(twiml);
+  } catch (error) {
+    console.error("Error handling Twilio webhook payload:", error.message);
+    res.type("text/xml");
+    return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?><Response></Response>');
+  }
+});
+
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
 
 async function sendWhatsAppReply(to, body) {
   const { WHATSAPP_TOKEN, PHONE_NUMBER_ID } = process.env;
