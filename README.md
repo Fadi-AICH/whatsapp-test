@@ -64,3 +64,27 @@ When someone sends a text message to your Meta test number, the backend replies:
 ```text
 I received your message: <original message>
 ```
+
+## Alternative: WhatsApp Web Bot
+
+This project also includes a local WhatsApp Web bot using `whatsapp-web.js`.
+
+Run it with:
+
+```bash
+npm run webjs
+```
+
+Then scan the QR code in the terminal:
+
+```text
+WhatsApp mobile app > Linked devices > Link a device
+```
+
+After it says the bot is ready, any incoming WhatsApp message will receive:
+
+```text
+I received your message: <original message>
+```
+
+This approach is unofficial WhatsApp Web automation. It is useful for local testing, but the Meta Cloud API is the better path for production.
